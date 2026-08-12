@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Asworth NS — Digital Creator &amp; Developer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #060a0f;
+    --bg-deep: #030507;
+    --panel: #0d1522;
+    --panel-2: #101c2c;
+    --line: rgba(126,178,220,0.16);
+    --line-strong: rgba(126,178,220,0.32);
+    --text: #e7eef5;
+    --muted: #7387a0;
+    --muted-dim: #4c5c70;
+    --blue: #4fd4f0;
+    --blue-dim: rgba(79,212,240,0.14);
+    --violet: #9b7bf5;
+    --green: #3ddc97;
+    --amber: #f0b429;
+    --radius: 2px;
+  }
+
+  *{ margin:0; padding:0; box-sizing:border-box; }
+
+  html{ scroll-behavior:smooth; }
+
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior:auto; }
+    *{ animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important; }
+  }
+
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter', sans-serif;
+    line-height:1.6;
+    overflow-x:hidden;
+    position:relative;
+  }
+
+  body::before{
+    content:"";
+    position:fixed; inset:0;
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 64px 64px;
+    opacity:0.05;
+    pointer-events:none;
+    z-index:1;
+  }
+  body::after{
+    content:"";
+    position:fixed; inset:0;
+    background:radial-gradient(ellipse 80% 60% at 50% -10%, rgba(79,212,240,0.08), transparent 60%);
+    pointer-events:none;
+    z-index:1;
+  }
+
+  .mono{ font-family:'JetBrains Mono', monospace; }
+  .display{ font-family:'Chakra Petch', sans-serif; }
+
+  ::selection{ background:var(--blue); color:var(--bg-deep); }
+
+  a{ color:inherit; text-decoration:none; }
+
+  .wrap{ max-width:1180px; margin:0 auto; padding:0 32px; }
+
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    letter-spacing:0.22em;
+    text-transform:uppercase;
+    color:var(--blue);
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .eyebrow::before{
+    content:"";
+    width:20px; height:1px;
+    background:var(--blue);
+    display:inline-block;
+  }
+
+  nav{
+    position:fixed; top:0; left:0; right:0;
+    z-index:50;
+    background:rgba(6,10,15,0.78);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav-inner{
+    max-width:1180px; margin:0 auto; padding:18px 32px;
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .logo{
+    font-family:'Chakra Petch', sans-serif;
+    font-weight:700; font-size:18px;
+    letter-spacing:0.04em;
+  }
+  .logo span{ color:var(--blue); }
+  .nav-links{
+    display:flex; gap:36px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px; letter-spacing:0.12em;
+    text-transform:uppercase;
+    color:var(--muted);
+  }
+  .nav-links a{ transition:color 0.2s ease; position:relative; }
+  .nav-links a:hover, .nav-links a:focus-visible{ color:var(--text); }
+  .status-pill{
+    display:flex; align-items:center; gap:8px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px; letter-spacing:0.1em;
+    color:var(--green);
+    border:1px solid rgba(61,220,151,0.3);
+    padding:6px 12px;
+    border-radius:20px;
+    background:rgba(61,220,151,0.06);
+  }
+  .status-dot{
+    width:6px; height:6px; border-radius:50%;
+    background:var(--green);
+    box-shadow:0 0 8px var(--green);
+    animation:pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse{
+    0%,100%{ opacity:1; } 50%{ opacity:0.35; }
+  }
+
+  .hud-frame{
+    position:relative;
+    border:1px solid var(--line-strong);
+  }
+  .hud-frame::before, .hud-frame::after,
+  .hud-frame .corner-a, .hud-frame .corner-b{
+    content:""; position:absolute; width:18px; height:18px;
+    border-color:var(--blue); border-style:solid; z-index:2;
+  }
+  .hud-frame::before{ top:-1px; left:-1px; border-width:2px 0 0 2px; }
+  .hud-frame::after{ top:-1px; right:-1px; border-width:2px 2px 0 0; }
+  .hud-frame .corner-a{ bottom:-1px; left:-1px; border-width:0 0 2px 2px; }
+  .hud-frame .corner-b{ bottom:-1px; right:-1px; border-width:0 2px 2px 0; }
+
+  header.hero{
+    position:relative;
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    padding:120px 0 80px;
+    z-index:2;
+  }
+  .hero-grid{
+    display:grid;
+    grid-template-columns:1.15fr 0.85fr;
+    gap:64px;
+    align-items:center;
+  }
+  .hero-eyebrow-line{
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    letter-spacing:0.16em;
+    text-transform:uppercase;
+    color:var(--muted);
+    margin-bottom:22px;
+    min-height:18px;
+  }
+  .hero-eyebrow-line .bar{
+    display:inline-block; width:8px; height:14px; background:var(--blue);
+    margin-left:2px; vertical-align:middle;
+    animation:blink 1s step-end infinite;
+  }
+  @keyframes blink{ 50%{ opacity:0; } }
+
+  h1.hero-name{
+    font-family:'Chakra Petch', sans-serif;
+    font-weight:700;
+    font-size:clamp(46px, 7vw, 84px);
+    line-height:0.98;
+    letter-spacing:-0.01em;
+    text-transform:uppercase;
+  }
+  h1.hero-name .last{
+    color:transparent;
+    -webkit-text-stroke:1.5px var(--blue);
+    display:block;
+  }
+
+  .hero-role{
+    margin-top:22px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:14px;
+    color:var(--blue);
+    letter-spacing:0.04em;
+  }
+
+  .hero-desc{
+    margin-top:24px;
+    color:var(--muted);
+    font-size:16px;
+    max-width:480px;
+  }
+
+  .hero-cta{
+    margin-top:38px;
+    display:flex;
+    gap:16px;
+    flex-wrap:wrap;
+  }
+  .btn{
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    padding:14px 26px;
+    border:1px solid var(--line-strong);
+    background:transparent;
+    cursor:pointer;
+    transition:all 0.25s ease;
+    display:inline-flex;
+    align-items:center;
+    gap:10px;
+  }
+  .btn-primary{
+    background:var(--blue);
+    color:var(--bg-deep);
+    border-color:var(--blue);
+    font-weight:600;
+  }
+  .btn-primary:hover{ background:transparent; color:var(--blue); box-shadow:0 0 24px var(--blue-dim); }
+  .btn-ghost:hover{ border-color:var(--blue); color:var(--blue); }
+
+  .hero-portrait-wrap{
+    position:relative;
+  }
+  .hero-portrait{
+    position:relative;
+    aspect-ratio:3/4;
+    overflow:hidden;
+  }
+  .hero-portrait img{
+    width:100%; height:100%; object-fit:cover;
+    filter:grayscale(15%) contrast(1.08) brightness(0.92);
+  }
+  .hero-portrait::after{
+    content:"";
+    position:absolute; inset:0;
+    background:linear-gradient(180deg, rgba(6,10,15,0) 55%, rgba(6,10,15,0.85) 100%),
+               linear-gradient(90deg, rgba(6,10,15,0.25), transparent 30%, transparent 70%, rgba(6,10,15,0.25));
+  }
+  .scan-line{
+    position:absolute; left:0; right:0; height:2px;
+    background:linear-gradient(90deg, transparent, var(--blue), transparent);
+    box-shadow:0 0 12px var(--blue);
+    animation:scan 3.6s linear infinite;
+    z-index:3;
+  }
+  @keyframes scan{
+    0%{ top:0%; opacity:0; }
+    5%{ opacity:1; }
+    95%{ opacity:1; }
+    100%{ top:100%; opacity:0; }
+  }
+  .telemetry{
+    position:absolute; bottom:14px; left:14px; right:14px;
+    display:flex; justify-content:space-between;
+    font-family:'JetBrains Mono', monospace;
+    font-size:10px; letter-spacing:0.08em;
+    color:var(--blue);
+    z-index:3;
+  }
+  .reticle{
+    position:absolute; top:16px; right:16px;
+    width:34px; height:34px;
+    border:1px solid var(--blue);
+    border-radius:50%;
+    z-index:3;
+    opacity:0.75;
+  }
+  .reticle::before, .reticle::after{
+    content:"";
+    position:absolute; background:var(--blue);
+  }
+  .reticle::before{ top:50%; left:-8px; width:6px; height:1px; }
+  .reticle::after{ top:50%; right:-8px; width:6px; height:1px; }
+
+  .hero-tag-strip{
+    margin-top:16px;
+    display:flex; justify-content:space-between;
+    font-family:'JetBrains Mono', monospace;
+    font-size:10px; letter-spacing:0.1em;
+    color:var(--muted-dim);
+    text-transform:uppercase;
+  }
+
+  .scroll-cue{
+    position:absolute; bottom:36px; left:32px;
+    display:flex; align-items:center; gap:10px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:10px; letter-spacing:0.18em;
+    color:var(--muted-dim);
+    text-transform:uppercase;
+  }
+  .scroll-cue .line{ width:1px; height:32px; background:linear-gradient(var(--blue), transparent); animation:scrollcue 2s ease-in-out infinite; }
+  @keyframes scrollcue{ 0%,100%{ transform:scaleY(1); opacity:0.4;} 50%{ transform:scaleY(1.3); opacity:1;} }
+
+  section{ position:relative; z-index:2; padding:120px 0; }
+  .section-head{ margin-bottom:56px; max-width:640px; }
+  .section-title{
+    font-family:'Chakra Petch', sans-serif;
+    font-weight:600;
+    font-size:clamp(30px, 4vw, 44px);
+    margin-top:14px;
+    text-transform:uppercase;
+    letter-spacing:-0.01em;
+  }
+  .section-title .accent{ color:var(--blue); }
+
+  hr.divider{
+    border:none; height:1px;
+    background:var(--line);
+    margin:0;
+  }
+
+  .about{ background:var(--bg-deep); border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
+  .about-grid{
+    display:grid;
+    grid-template-columns:0.42fr 1fr;
+    gap:56px;
+    align-items:start;
+  }
+  .about-portrait{
+    aspect-ratio:4/5;
+    overflow:hidden;
+    position:relative;
+    border:1px solid var(--line-strong);
+  }
+  .about-portrait img{ width:100%; height:100%; object-fit:cover; filter:contrast(1.05) brightness(0.95); }
+  .about-portrait .id-tag{
+    position:absolute; bottom:0; left:0; right:0;
+    background:rgba(6,10,15,0.82);
+    border-top:1px solid var(--line);
+    padding:10px 14px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:10px; letter-spacing:0.1em;
+    color:var(--muted);
+    display:flex; justify-content:space-between;
+  }
+  .about-text p{ color:var(--muted); font-size:16px; max-width:620px; margin-bottom:18px; }
+  .about-text p strong{ color:var(--text); font-weight:600; }
+  .about-stats{
+    margin-top:38px;
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:1px;
+    background:var(--line);
+    border:1px solid var(--line);
+  }
+  .about-stat{ background:var(--bg-deep); padding:20px; }
+  .about-stat .num{ font-family:'Chakra Petch', sans-serif; font-size:26px; color:var(--blue); font-weight:600; }
+  .about-stat .lbl{ font-family:'JetBrains Mono', monospace; font-size:10px; letter-spacing:0.1em; color:var(--muted); text-transform:uppercase; margin-top:6px; }
+
+  .modules-grid{
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:1px;
+    background:var(--line);
+    border:1px solid var(--line);
+  }
+  .module{
+    background:var(--bg);
+    padding:34px 28px;
+    transition:background 0.3s ease;
+  }
+  .module:hover{ background:var(--panel); }
+  .module-id{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px; color:var(--muted-dim); letter-spacing:0.1em;
+    display:flex; justify-content:space-between;
+    margin-bottom:20px;
+  }
+  .module-id .glyph{ color:var(--blue); font-size:20px; }
+  .module h3{
+    font-family:'Chakra Petch', sans-serif;
+    font-size:19px; font-weight:600;
+    text-transform:uppercase; letter-spacing:0.01em;
+    margin-bottom:12px;
+  }
+  .module p{ color:var(--muted); font-size:14px; margin-bottom:16px; }
+  .tag-list{ display:flex; flex-wrap:wrap; gap:8px; }
+  .tag{
+    font-family:'JetBrains Mono', monospace;
+    font-size:10px; letter-spacing:0.06em;
+    color:var(--blue);
+    border:1px solid rgba(79,212,240,0.28);
+    padding:4px 9px;
+    text-transform:uppercase;
+  }
+
+  .project{ background:var(--bg-deep); border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
+  .project-panel{
+    position:relative;
+    background:var(--panel);
+    padding:56px;
+  }
+  .project-top{
+    display:flex; justify-content:space-between; align-items:flex-start;
+    flex-wrap:wrap; gap:24px;
+    margin-bottom:32px;
+  }
+  .project-status{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px; letter-spacing:0.1em;
+    color:var(--green);
+    display:flex; align-items:center; gap:8px;
+  }
+  .project-title{
+    font-family:'Chakra Petch', sans-serif;
+    font-size:clamp(28px, 4vw, 40px);
+    font-weight:600;
+    text-transform:uppercase;
+  }
+  .project-sub{ color:var(--muted); max-width:560px; margin-top:14px; font-size:15px; }
+  .project-body{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:48px;
+    margin-top:36px;
+  }
+  .checklist{ list-style:none; }
+  .checklist li{
+    display:flex; gap:12px;
+    font-size:14px; color:var(--text);
+    padding:10px 0;
+    border-bottom:1px solid var(--line);
+  }
+  .checklist li:last-child{ border-bottom:none; }
+  .checklist li::before{
+    content:"";
+    width:7px; height:7px;
+    margin-top:6px;
+    background:var(--blue);
+    flex-shrink:0;
+  }
+  .stack-row{ margin-top:8px; }
+  .stack-label{
+    font-family:'JetBrains Mono', monospace;
+    font-size:10px; letter-spacing:0.12em; color:var(--muted-dim);
+    text-transform:uppercase; margin-bottom:12px;
+  }
+  .project-footer{
+    margin-top:36px; padding-top:24px;
+    border-top:1px solid var(--line);
+    display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px; color:var(--muted);
+    letter-spacing:0.06em;
+  }
+
+  .skills-grid{
+    display:grid;
+    grid-template-columns:repeat(2, 1fr);
+    gap:56px;
+  }
+  .skill-cat-title{
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px; letter-spacing:0.14em; color:var(--muted);
+    text-transform:uppercase; margin-bottom:22px;
+    padding-bottom:12px; border-bottom:1px solid var(--line);
+  }
+  .skill-row{ margin-bottom:20px; }
+  .skill-row-top{ display:flex; justify-content:space-between; margin-bottom:8px; font-size:14px; }
+  .skill-row-top .lvl{ font-family:'JetBrains Mono', monospace; font-size:10px; color:var(--blue); letter-spacing:0.06em; }
+  .meter{
+    height:6px; background:var(--panel-2);
+    border:1px solid var(--line);
+    overflow:hidden;
+    position:relative;
+  }
+  .meter-fill{
+    height:100%;
+    background:linear-gradient(90deg, var(--blue), var(--violet));
+    width:0%;
+    transition:width 1.4s cubic-bezier(.16,1,.3,1);
+  }
+
+  .vision{
+    background:var(--bg-deep);
+    border-top:1px solid var(--line);
+    border-bottom:1px solid var(--line);
+    text-align:center;
+  }
+  .vision .wrap{ max-width:820px; }
+  .vision-eyebrow{ justify-content:center; }
+  .vision-eyebrow::before{ display:none; }
+  .vision-text{
+    font-family:'Chakra Petch', sans-serif;
+    font-size:clamp(24px, 3.4vw, 36px);
+    font-weight:500;
+    line-height:1.35;
+    margin-top:24px;
+  }
+  .vision-text .accent{ color:var(--blue); }
+
+  footer{ padding:100px 0 40px; }
+  .contact-panel{
+    padding:60px 56px;
+    background:var(--panel);
+    position:relative;
+    display:grid;
+    grid-template-columns:1.2fr 1fr;
+    gap:40px;
+    align-items:center;
+  }
+  .contact-headline{
+    font-family:'Chakra Petch', sans-serif;
+    font-size:clamp(28px, 4vw, 42px);
+    font-weight:700;
+    text-transform:uppercase;
+    line-height:1.1;
+  }
+  .contact-headline .accent{ color:var(--blue); }
+  .contact-links{ display:flex; flex-direction:column; gap:2px; }
+  .contact-link-row{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:16px 0;
+    border-bottom:1px solid var(--line);
+    font-family:'JetBrains Mono', monospace;
+    font-size:13px;
+  }
+  .contact-link-row:last-child{ border-bottom:none; }
+  .contact-link-row span:first-child{ color:var(--muted); letter-spacing:0.08em; text-transform:uppercase; font-size:11px; }
+  .contact-link-row a{ color:var(--text); transition:color 0.2s ease; }
+  .contact-link-row a:hover{ color:var(--blue); }
+
+  .foot-bottom{
+    margin-top:48px;
+    display:flex; justify-content:space-between;
+    flex-wrap:wrap; gap:16px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px; color:var(--muted-dim);
+    letter-spacing:0.06em;
+  }
+
+  @media (max-width:860px){
+    .nav-links{ display:none; }
+    .hero-grid{ grid-template-columns:1fr; gap:48px; }
+    .hero-portrait{ max-width:340px; }
+    .about-grid{ grid-template-columns:1fr; }
+    .about-portrait{ max-width:280px; }
+    .modules-grid{ grid-template-columns:1fr; }
+    .project-panel{ padding:32px 22px; }
+    .project-body{ grid-template-columns:1fr; }
+    .skills-grid{ grid-template-columns:1fr; }
+    .contact-panel{ grid-template-columns:1fr; padding:40px 26px; }
+    .wrap{ padding:0 20px; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <div class="logo">ASWORTH<span>.NS</span></div>
+    <div class="nav-links">
+      <a href="#about">About</a>
+      <a href="#profile">Profile</a>
+      <a href="#project">Project</a>
+      <a href="#skills">Skills</a>
+      <a href="#contact">Contact</a>
+    </div>
+    <div class="status-pill"><span class="status-dot"></span>ONLINE</div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="hero-eyebrow-line mono">SYS.INIT — IDENTITY VERIFIED<span class="bar"></span></div>
+      <h1 class="hero-name">ASWORTH<span class="last">NS</span></h1>
+      <div class="hero-role mono">DIGITAL CREATOR // GRAPHIC DESIGNER // DEVELOPER</div>
+      <p class="hero-desc">Creative technologist working across design, code and content — building visual identities, interactive software, and a growing presence as Asworth Officials.</p>
+      <div class="hero-cta">
+        <a href="#profile" class="btn btn-primary">View Profile</a>
+        <a href="#contact" class="btn btn-ghost">Get In Touch</a>
+      </div>
+    </div>
+
+    <div class="hero-portrait-wrap">
+      <div class="hero-portrait hud-frame">
+        <span class="corner-a"></span><span class="corner-b"></span>
+        <img src="./image1.jpg" alt="Asworth NS portrait">
+        <div class="scan-line"></div>
+        <div class="reticle"></div>
+        <div class="telemetry">
+          <span>ID: ASW-001</span>
+          <span>STATUS: ACTIVE</span>
+        </div>
+      </div>
+      <div class="hero-tag-strip">
+        <span>LOC: KERALA, IN</span>
+        <span>REV. 2026</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="scroll-cue"><div class="line"></div>SCROLL</div>
+</header>
+
+<section class="about" id="about">
+  <div class="wrap about-grid">
+    <div>
+      <div class="about-portrait hud-frame">
+        <span class="corner-a"></span><span class="corner-b"></span>
+        <img src="./image2.jpg" alt="Asworth NS formal portrait">
+        <div class="id-tag">
+          <span>FILE // ASW-NS</span>
+          <span>V.02</span>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="eyebrow">About</div>
+      <h2 class="section-title">Creativity meets <span class="accent">code</span></h2>
+      <div class="about-text" style="margin-top:26px;">
+        <p>I'm <strong>Asworth NS</strong>, a creative digital professional working across graphic design, digital marketing, social media, content creation, software development, and ethical hacking.</p>
+        <p>I combine <strong>creativity with technology</strong> to build engaging digital experiences, professional visual content, and original projects. Alongside that, I create and share content through <strong>Asworth Officials</strong> as an Instagram influencer and YouTuber.</p>
+      </div>
+      <div class="about-stats">
+        <div class="about-stat">
+          <div class="num">05+</div>
+          <div class="lbl">Skill Domains</div>
+        </div>
+        <div class="about-stat">
+          <div class="num">01</div>
+          <div class="lbl">Flagship Project</div>
+        </div>
+        <div class="about-stat">
+          <div class="num">∞</div>
+          <div class="lbl">Curiosity Level</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="profile">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">Professional Profile</div>
+      <h2 class="section-title">Six domains, <span class="accent">one operator</span></h2>
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="modules-grid">
+
+      <div class="module">
+        <div class="module-id"><span>MOD.01</span><span class="glyph">◆</span></div>
+        <h3>Graphic Designer</h3>
+        <p>Professional, visually appealing design work spanning posters, ads, and brand identity.</p>
+        <div class="tag-list">
+          <span class="tag">Posters</span><span class="tag">Social Creatives</span><span class="tag">Branding</span><span class="tag">Logos</span>
+        </div>
+      </div>
+
+      <div class="module">
+        <div class="module-id"><span>MOD.02</span><span class="glyph">◆</span></div>
+        <h3>Instagram Influencer</h3>
+        <p>Building an online presence through Asworth Officials — creative, engaging, tech-oriented content.</p>
+        <div class="tag-list">
+          <span class="tag">Content Strategy</span><span class="tag">Visual Storytelling</span>
+        </div>
+      </div>
+
+      <div class="module">
+        <div class="module-id"><span>MOD.03</span><span class="glyph">◆</span></div>
+        <h3>YouTuber</h3>
+        <p>Sharing digital content, creative projects, and technology through the Asworth Officials channel.</p>
+        <div class="tag-list">
+          <span class="tag">Video</span><span class="tag">Tech Content</span>
+        </div>
+      </div>
+
+      <div class="module">
+        <div class="module-id"><span>MOD.04</span><span class="glyph">◆</span></div>
+        <h3>Software &amp; Technology</h3>
+        <p>Practical, project-driven learning across web technologies and interactive applications.</p>
+        <div class="tag-list">
+          <span class="tag">HTML</span><span class="tag">CSS</span><span class="tag">JavaScript</span><span class="tag">AI Tech</span>
+        </div>
+      </div>
+
+      <div class="module">
+        <div class="module-id"><span>MOD.05</span><span class="glyph">◆</span></div>
+        <h3>Ethical Hacking &amp; Security</h3>
+        <p>Completed Introduction to Ethical Hacking via Infosys Springboard, building foundational cybersecurity knowledge.</p>
+        <div class="tag-list">
+          <span class="tag">Cybersecurity</span><span class="tag">Fundamentals</span>
+        </div>
+      </div>
+
+      <div class="module">
+        <div class="module-id"><span>MOD.06</span><span class="glyph">◆</span></div>
+        <h3>Infosys Springboard</h3>
+        <p>Ongoing coursework in software development and cybersecurity through Infosys Springboard.</p>
+        <div class="tag-list">
+          <span class="tag">Continuous Learning</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<section class="project" id="project">
+  <div class="wrap">
+    <div class="eyebrow">Featured Project</div>
+    <div class="project-panel hud-frame" style="margin-top:24px;">
+      <span class="corner-a"></span><span class="corner-b"></span>
+
+      <div class="project-top">
+        <div>
+          <div class="project-status"><span class="status-dot"></span>DEPLOYED</div>
+          <div class="project-title">Clean Earth Strategy</div>
+        </div>
+        <div class="stack-row">
+          <div class="stack-label">Built With</div>
+          <div class="tag-list">
+            <span class="tag">HTML5</span><span class="tag">CSS3</span><span class="tag">JavaScript</span>
+          </div>
+        </div>
+      </div>
+
+      <p class="project-sub">An interactive educational browser game focused on environmental awareness and sustainability — built entirely from scratch to make ecological restoration playable.</p>
+
+      <div class="project-body">
+        <ul class="checklist">
+          <li>Waste collection system</li>
+          <li>Point-based reward mechanics</li>
+          <li>Tree planting &amp; environmental restoration</li>
+          <li>AI-controlled competitor</li>
+        </ul>
+        <ul class="checklist">
+          <li>Dynamic sound effects</li>
+          <li>Responsive desktop &amp; mobile design</li>
+          <li>Touch controls</li>
+          <li>Progress tracking with local storage</li>
+        </ul>
+      </div>
+
+      <div class="project-footer">
+        <span>CREATED BY — ASWORTH NS</span>
+        <span>CATEGORY — INTERACTIVE / EDUCATIONAL</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="skills">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">Core Skills</div>
+      <h2 class="section-title">System <span class="accent">capabilities</span></h2>
+    </div>
+
+    <div class="skills-grid">
+      <div>
+        <div class="skill-cat-title">Creative</div>
+        <div class="skill-row"><div class="skill-row-top"><span>Graphic Design</span><span class="lvl mono">ADVANCED</span></div><div class="meter"><div class="meter-fill" data-fill="90"></div></div></div>
+        <div class="skill-row"><div class="skill-row-top"><span>Poster Design</span><span class="lvl mono">ADVANCED</span></div><div class="meter"><div class="meter-fill" data-fill="88"></div></div></div>
+        <div class="skill-row"><div class="skill-row-top"><span>Branding</span><span class="lvl mono">PROFICIENT</span></div><div class="meter"><div class="meter-fill" data-fill="78"></div></div></div>
+        <div class="skill-row"><div class="skill-row-top"><span>Content Creation</span><span class="lvl mono">ADVANCED</span></div><div class="meter"><div class="meter-fill" data-fill="85"></div></div></div>
+      </div>
+      <div>
+        <div class="skill-cat-title">Technology</div>
+        <div class="skill-row"><div class="skill-row-top"><span>HTML / CSS</span><span class="lvl mono">PROFICIENT</span></div><div class="meter"><div class="meter-fill" data-fill="80"></div></div></div>
+        <div class="skill-row"><div class="skill-row-top"><span>JavaScript</span><span class="lvl mono">PROFICIENT</span></div><div class="meter"><div class="meter-fill" data-fill="72"></div></div></div>
+        <div class="skill-row"><div class="skill-row-top"><span>Web Development</span><span class="lvl mono">GROWING</span></div><div class="meter"><div class="meter-fill" data-fill="68"></div></div></div>
+        <div class="skill-row"><div class="skill-row-top"><span>Ethical Hacking Fundamentals</span><span class="lvl mono">FOUNDATIONAL</span></div><div class="meter"><div class="meter-fill" data-fill="45"></div></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="vision">
+  <div class="wrap">
+    <div class="eyebrow vision-eyebrow">Vision</div>
+    <p class="vision-text">Building a career at the intersection of <span class="accent">creativity</span>, <span class="accent">technology</span>, software, digital media, and cybersecurity — one project at a time.</p>
+  </div>
+</section>
+
+<footer id="contact">
+  <div class="wrap">
+    <div class="contact-panel hud-frame">
+      <span class="corner-a"></span><span class="corner-b"></span>
+      <div>
+        <div class="eyebrow">Contact</div>
+        <div class="contact-headline" style="margin-top:18px;">Create. Design.<br>Develop. <span class="accent">Innovate.</span></div>
+      </div>
+      <div class="contact-links">
+        <div class="contact-link-row"><span>Instagram</span><a href="#">Asworth Officials</a></div>
+        <div class="contact-link-row"><span>YouTube</span><a href="#">Asworth Officials</a></div>
+        <div class="contact-link-row"><span>Status</span><span style="color:var(--green);">Open to work</span></div>
+      </div>
+    </div>
+
+    <div class="foot-bottom">
+      <span>© 2026 ASWORTH NS — ALL RIGHTS RESERVED</span>
+      <span>DESIGN SYSTEM V.1.0 — HUD/01</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  const fills = document.querySelectorAll('.meter-fill');
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){
+        e.target.style.width = e.target.dataset.fill + '%';
+        io.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.4 });
+  fills.forEach(f=>io.observe(f));
+</script>
+
+</body>
+</html>
